@@ -83,6 +83,11 @@ bash scripts/sync-projects.sh --dry-run   # пробный прогон
 bash scripts/sync-projects.sh             # синхронизация на все хосты
 ```
 
+Если цель недоступна напрямую (`No route to host`), укажи `proxy_jump` (SSH
+`ProxyJump`) в записи хоста — синхронизация пойдёт через промежуточный
+хост/туннель. Секреты (`*-connection.json`, `sync-hosts.json`, `*.local.json`,
+`*.log`) не передаются.
+
 Подробнее — скилл `.kilocode/skills/sync-projects/SKILL.md`.
 
 ## Поддерживаемые платформы

@@ -4,9 +4,11 @@
   "hosts": [
     {
       "name": "bbb",
-      "target": "debian@beaglebone.local",
+      "target": "debian@192.168.59.123",
       "path": "/home/debian/projects/my-project",
-      "password": "temppwd"
+      "password": "temppwd",
+      "proxy_jump": "user@127.0.0.1:2223",
+      "port": 22
     },
     {
       "name": "server",

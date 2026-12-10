@@ -34,13 +34,14 @@ SOURCE="${SOURCE%/}/"
 
 EXCLUDES=(--exclude="build/" --exclude=".venv/" --exclude="venv/" \
   --exclude="__pycache__/" --exclude=".pio/" --exclude="node_modules/" \
-  --exclude="*.local.json" --exclude="*.log" --exclude=".DS_Store")
+  --exclude="*.local.json" --exclude="*.log" --exclude=".DS_Store" \
+  --exclude="*-connection.json" --exclude="sync-hosts.json")
 while IFS= read -r e; do
   [[ -n "${e}" ]] && EXCLUDES+=("--exclude=${e}")
 done < <(python3 -c 'import json,sys; [print(e) for e in json.load(open(sys.argv[1])).get("exclude",[])]' "${CONFIG}")
 
 sync_host() {
-  local name="$1" target="$2" path="$3" password="$4"
+  local name="$1" target="$2" path="$3" password="$4" proxy="$5" port="$6"
   if [[ -n "${ONLY_HOST}" && "${name}" != "${ONLY_HOST}" ]]; then return 0; fi
   local dest
   if [[ -z "${target}" ]]; then
@@ -49,11 +50,19 @@ sync_host() {
     dest="${target}:${path}"
   fi
   local -a cmd
-  if [[ -n "${target}" && -n "${password}" ]]; then
-    command -v sshpass >/dev/null 2>&1 || die "нужен sshpass для хоста ${name}"
-    cmd=(sshpass -p "${password}" rsync -avz "${DRY_RUN[@]+"${DRY_RUN[@]}"}" \
-      "${DELETE[@]+"${DELETE[@]}"}" "${EXCLUDES[@]}" \
-      -e "ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password -o StrictHostKeyChecking=accept-new")
+  if [[ -n "${target}" ]]; then
+    local ssh_cmd="ssh -o StrictHostKeyChecking=accept-new"
+    [[ -n "${password}" ]] && ssh_cmd+=" -o PubkeyAuthentication=no -o PreferredAuthentications=password"
+    [[ -n "${proxy}" ]] && ssh_cmd+=" -o ProxyJump=${proxy}"
+    [[ -n "${port}" ]] && ssh_cmd+=" -p ${port}"
+    if [[ -n "${password}" ]]; then
+      command -v sshpass >/dev/null 2>&1 || die "нужен sshpass для хоста ${name}"
+      cmd=(sshpass -p "${password}" rsync -avz "${DRY_RUN[@]+"${DRY_RUN[@]}"}" \
+        "${DELETE[@]+"${DELETE[@]}"}" "${EXCLUDES[@]}" -e "${ssh_cmd}")
+    else
+      cmd=(rsync -avz "${DRY_RUN[@]+"${DRY_RUN[@]}"}" \
+        "${DELETE[@]+"${DELETE[@]}"}" "${EXCLUDES[@]}" -e "${ssh_cmd}")
+    fi
   else
     cmd=(rsync -avz "${DRY_RUN[@]+"${DRY_RUN[@]}"}" "${DELETE[@]+"${DELETE[@]}"}" "${EXCLUDES[@]}")
   fi
@@ -61,12 +70,12 @@ sync_host() {
   "${cmd[@]}" "${SOURCE}" "${dest}/"
 }
 
-while IFS=$'\x1f' read -r name target path password; do
-  [[ -n "${name}" ]] && sync_host "${name}" "${target}" "${path}" "${password}"
+while IFS=$'\x1f' read -r name target path password proxy port; do
+  [[ -n "${name}" ]] && sync_host "${name}" "${target}" "${path}" "${password}" "${proxy}" "${port}"
 done < <(python3 -c '
 import json,sys
 for h in json.load(open(sys.argv[1])).get("hosts",[]):
-    print(*[h.get("name",""),h["target"],h["path"],str(h.get("password",""))], sep=chr(31))
+    print(*[h.get("name",""),h["target"],h["path"],str(h.get("password","")),h.get("proxy_jump",""),str(h.get("port",""))], sep=chr(31))
 ' "${CONFIG}")
 
 echo "Готово."
