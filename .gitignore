@@ -1,0 +1,97 @@
+# Universal .gitignore for Linux/WSL2/macOS
+#适用于 Linux/WSL2/macOS 的通用 .gitignore
+# --------------------------------------------
+
+# OS generated files / Системные файлы ОС
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+*.log
+
+# IDE / Editor files / Файлы IDE и редакторов
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.settings/
+.classpath
+*.sublime-*
+
+# Build artifacts / Артефакты сборки
+build/
+out/
+dist/
+cmake-build-*/
+*.cmake
+CMakeCache.txt
+CMakeFiles/
+Makefile
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+
+# Python / Virtual Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# C/C++ / CMake / Make / PlatformIO / ESP-IDF
+*.o
+*.a
+*.so
+*.exe
+*.elf
+*.d
+*.dep
+*.lto
+*.bin
+*.hex
+*.uf2
+build/
+.pio/
+.piolib/
+.piolibdeps/
+.idf/
+sdkconfig
+sdkconfig.*
+*.time_trace.json
+
+# Environment / Local config files / Файлы окружения и конфигурации
+.env
+.env.local
+.env.*.local
+*.local
+.env.*.env
+secrets/
+credentials/
+
+# Debugging / Отладка
+*.bak
+*.orig
+*.rej
+*.pyc
+debug.log
+*.log.*
+
+# Project specific / Специфичные для проекта
+.deploy/
+.release/
+assets/generated/
+generated/
+
+# Kilo config (optional to exclude) / Конфигурация Kilo (опционально исключить)
+# .kilocode/
