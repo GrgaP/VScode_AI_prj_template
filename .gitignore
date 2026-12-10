@@ -1,8 +1,7 @@
 # Universal .gitignore for Linux/WSL2/macOS
-#适用于 Linux/WSL2/macOS 的通用 .gitignore
 # --------------------------------------------
 
-# OS generated files / Системные файлы ОС
+# OS generated files
 .DS_Store
 .AppleDouble
 .LSOverride
@@ -10,7 +9,7 @@
 Thumbs.db
 *.log
 
-# IDE / Editor files / Файлы IDE и редакторов
+# IDE / Editor files
 .idea/
 .vscode/
 *.swp
@@ -21,7 +20,7 @@ Thumbs.db
 .classpath
 *.sublime-*
 
-# Build artifacts / Артефакты сборки
+# Build artifacts
 build/
 out/
 dist/
@@ -70,7 +69,7 @@ sdkconfig
 sdkconfig.*
 *.time_trace.json
 
-# Environment / Local config files / Файлы окружения и конфигурации
+# Environment / Local config files
 .env
 .env.local
 .env.*.local
@@ -80,17 +79,17 @@ sdkconfig.*
 secrets/
 credentials/
 
-# Remote device connection configs / Конфиги подключения (содержат пароли)
-# Шаблоны *.example.json коммитятся, реальные конфиги — нет
+# Remote device connection configs (contain passwords)
+# *.example.json templates are committed, real configs are not
 *-connection.json
 !*-connection.example.json
 *-connection.local.json
 
-# Host sync configs / Конфиги синхронизации хостов (содержат адреса/пароли)
+# Host sync configs (contain addresses/passwords)
 sync-hosts.json
 !sync-hosts.example.json
 
-# Debugging / Отладка
+# Debugging
 *.bak
 *.orig
 *.rej
@@ -98,11 +97,11 @@ sync-hosts.json
 debug.log
 *.log.*
 
-# Project specific / Специфичные для проекта
+# Project specific
 .deploy/
 .release/
 assets/generated/
 generated/
 
-# Kilo config (optional to exclude) / Конфигурация Kilo (опционально исключить)
+# Kilo config (optional to exclude)
 # .kilocode/

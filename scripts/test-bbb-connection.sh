@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Проверка доступа к BeagleBone Black: SSH + запись/чтение файла.
-# Пароль/хост берутся из конфига скилла (файл не коммитится).
+# Check access to BeagleBone Black: SSH + file write/read.
+# Host/password are read from the skill config (not committed).
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG="${SCRIPT_DIR}/../.kilocode/skills/remote-dev-connection/bbb-connection.json"
 
 if ! command -v sshpass >/dev/null 2>&1; then
-    echo "ERROR: sshpass не установлен (macOS: brew install hudochenkov/sshpass/sshpass)" >&2
+    echo "ERROR: sshpass is not installed (macOS: brew install hudochenkov/sshpass/sshpass)" >&2
     exit 1
 fi
 
 if [[ ! -f "${CONFIG}" ]]; then
-    echo "ERROR: нет ${CONFIG}. Скопируй remote_dev-connection.example.json -> bbb-connection.json" >&2
+    echo "ERROR: missing ${CONFIG}. Copy remote_dev-connection.example.json -> bbb-connection.json" >&2
     exit 1
 fi
 
@@ -32,7 +32,7 @@ sshpass -p "${PASSWORD}" ssh "${SSH_OPTS[@]}" "${HOST}" "printf 'hello from host
 echo "Reading probe file..."
 OUT="$(sshpass -p "${PASSWORD}" ssh "${SSH_OPTS[@]}" "${HOST}" "cat /tmp/remote_dev_probe.txt")"
 echo "  remote: ${OUT}"
-[[ "${OUT}" == "hello from host" ]] || { echo "ERROR: несовпадение содержимого" >&2; exit 1; }
+[[ "${OUT}" == "hello from host" ]] || { echo "ERROR: content mismatch" >&2; exit 1; }
 
 sshpass -p "${PASSWORD}" ssh "${SSH_OPTS[@]}" "${HOST}" "rm -f /tmp/remote_dev_probe.txt"
 echo "All checks passed."
