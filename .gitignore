@@ -75,9 +75,16 @@ sdkconfig.*
 .env.local
 .env.*.local
 *.local
+*.local.json
 .env.*.env
 secrets/
 credentials/
+
+# Remote device connection configs / Конфиги подключения (содержат пароли)
+# Шаблоны *.example.json коммитятся, реальные конфиги — нет
+*-connection.json
+!*-connection.example.json
+*-connection.local.json
 
 # Debugging / Отладка
 *.bak

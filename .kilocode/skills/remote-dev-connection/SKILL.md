@@ -1,24 +1,24 @@
+---
 name: remote-dev-connection
-description: Скилл подключения к удалённым Linux SoM устройствам (BeagleBone Black, Raspberry Pi, Orange Pi) через SSH.
-
+description: Используй этот скилл при работе с удалёнными Linux SoM устройствами (BeagleBone Black, Raspberry Pi 3B/4/5+, Orange Pi 4/5/6) по SSH — подключение, проверка доступа, запись/чтение файлов, диагностика. Триггеры: "подключись к BeagleBone/Pi/Orange Pi", "проверь доступ к устройству", "ssh debian@beaglebone.local", "remote_dev", ".local устройство". Содержит детали аутентификации, sshpass и проверки доступа.
 ---
 
 # Скилл remote-dev-connection
 
-Описывает стандартные процедуры подключения к удалённым Linux SoM устройствам через SSH.
+Описывает проверенные процедуры подключения к удалённым Linux SoM устройствам
+через SSH. Все команды выполняются инструментом `bash`.
 
-## Пример подключения к BeagleBone Black
+## Конфигурация подключения (секреты не коммитятся)
 
-### 1. Подготовка конфигурации
-
-Скопируйте шаблон подключения и настройте свои параметры:
+Секреты хранятся рядом со скиллом в `*-connection.json`, которых **нет в Git**
+(`.gitignore` исключает `*-connection.json`, берётся только `*-connection.example.json`).
 
 ```bash
 cp .kilocode/skills/remote-dev-connection/remote_dev-connection.example.json \
-   .kilocode/skills/remote-dev-connection/bbb-connection.local.json
+   .kilocode/skills/remote-dev-connection/bbb-connection.json
 ```
 
-Редактируйте `bbb-connection.local.json` (файл `.gitignore` исключает `*.local.json`):
+Отредактируй `bbb-connection.json` под своё устройство:
 
 ```json
 {
@@ -29,18 +29,21 @@ cp .kilocode/skills/remote-dev-connection/remote_dev-connection.example.json \
 }
 ```
 
-### 2. Проверка сетевой доступности
+> Имя файла — ровно `bbb-connection.json` (без `.local`). Пароль в JSON храни
+> строкой; если он числовой (например `1`), в JSON допустимо и число, тогда
+> в `sshpass -p` передаётся как есть.
+
+## Проверка доступа (что реально потребовалось)
+
+### 1. sshpass установлен?
+
+На macOS `sshpass` часто отсутствует. Проверяй наличие утилиты по правилам проекта:
 
 ```bash
-# Для USB-интерфейса (BeagleBone по умолчанию)
-ping beaglebone.local
-ping 192.168.7.2
-
-# Для Wi-Fi/ETH
-ping 192.168.1.100
+command -v sshpass && sshpass -V
 ```
 
-### 3. Установка sshpass (если отсутствует)
+Установка:
 
 ```bash
 # macOS
@@ -50,96 +53,112 @@ brew install hudochenkov/sshpass/sshpass
 sudo apt install sshpass
 
 # Arch Linux
-yay -S sshpass
+sudo pacman -S sshpass
 ```
 
-### 4. Неконтактное подключение (bash)
-
-**Важно:** Используйте `-o PubkeyAuthentication=no` для предотвращения исчерпания `MaxAuthTries`.
+**Грабли macOS:** если ранее стоял `sshpass` из `homebrew/core`, install из tap
+`hudochenkov/sshpass` падает с «formulae with the same name from different taps
+cannot be installed at the same time». Сначала удали конфликтующий пакет:
 
 ```bash
-# Подключение с паролем
-sshpass -p "temppwd" ssh -o PubkeyAuthentication=no -o PreferredAuthentications=password debian@beaglebone.local
-
-# Выполнение одной команды
-sshpass -p "temppwd" ssh -o PubkeyAuthentication=no debian@beaglebone.local "hostname && cat /etc/os-release"
-
-# Копирование файлов
-sshpass -p "temppwd" scp -o PubkeyAuthentication=no script.sh debian@beaglebone.local:~/bin/
+brew uninstall sshpass && brew install hudochenkov/sshpass/sshpass
 ```
 
-### 5. Проверка трёх уровней соединения
+### 2. Не полагайся на ping / USB IP 192.168.7.2
 
-Для подтверждения готовности устройства проверьте:
+- `ping beaglebone.local` может **не отвечать**, хотя SSH работает (ICMP/mDNS
+  фильтруются или имя не резолвится через ping). Провал ping ≠ нет доступа.
+- IP `192.168.7.2` — это USB-интерфейс `usb0` **самого устройства**; с хоста он
+  часто **не маршрутизируется** и SSH по нему отваливается по таймауту.
+- Устройство обычно доступно по mDNS-имени (`beaglebone.local`) через **eth0/Wi-Fi**
+  (в нашем случае eth0 `192.168.59.123`), а не через usb0.
 
-1. **Сеть** — `ping beaglebone.local` отвечает → хост доступен
-2. **SSH** — вход удачный и вывод `whoami` показывает `debian` → учётные данные работают
-3. **Устройство** — `gpioinfo` или `cat /sys/class/gpio/export` выводит информацию → периферия доступна
-
-### 6. Распространённые команды
+Поэтому проверяй доступ сразу через SSH-аутентификацию, а не через ping:
 
 ```bash
-# Информация о системе
-sshpass -p "temppwd" ssh -o PubkeyAuthentication=no debian@beaglebone.local "uname -a && cat /etc/os-release"
-
-# Просмотр GPIO
-sshpass -p "temppwd" ssh -o PubkeyAuthentication=no debian@beaglebone.local "gpioinfo"
-
-# Управление GPIO (пример: P8_10)
-sshpass -p "temppwd" ssh -o PubkeyAuthentication=no debian@beaglebone.local "echo 60 > /sys/class/gpio/export && echo out > /sys/class/gpio/gpio60/direction && echo 1 > /sys/class/gpio/gpio60/value"
-
-# Обновление системы
-sshpass -p "temppwd" ssh -o PubkeyAuthentication=no debian@beaglebone.local "sudo apt update && sudo apt upgrade -y"
+sshpass -p "$PASSWORD" ssh -o PubkeyAuthentication=no \
+  -o PreferredAuthentications=password \
+  -o StrictHostKeyChecking=accept-new \
+  debian@beaglebone.local "hostname && whoami"
 ```
 
-### 7. Настройка SSH-ключа (рекомендуется для продакшена)
+`StrictHostKeyChecking=accept-new` обязателен на новой машине: иначе первый коннект
+повиснет на запросе подтверждения host key.
+
+### 3. Гаси баннер входа в однакомандном режиме
+
+Каждый неинтерактивный вызов печатает приглашение/баннер Debian
+(`Debian GNU/Linux 12 ... default username is [debian]`), из-за чего вывод команды
+смешивается с баннером и ломает парсинг. Добавляй `-q -T`:
 
 ```bash
-# Генерация ключа
-ssh-keygen -t ed25519 -C "bbb-key"
+sshpass -p "$PASSWORD" ssh -q -T -o PubkeyAuthentication=no \
+  -o StrictHostKeyChecking=accept-new debian@beaglebone.local "cat /etc/hostname"
+```
 
-# Копирование на устройство
-sshpass -p "temppwd" ssh-copy-id -o PubkeyAuthentication=no debian@beaglebone.local
+### 4. Запись и чтение файла (проверка доступа)
 
-# После этого подключение без пароля
+```bash
+PASSWORD=1
+HOST=debian@beaglebone.local
+
+# Запись
+sshpass -p "$PASSWORD" ssh -q -T -o PubkeyAuthentication=no \
+  "$HOST" "printf 'hello from host\n' > /tmp/remote_dev_probe.txt"
+
+# Чтение
+sshpass -p "$PASSWORD" ssh -q -T -o PubkeyAuthentication=no \
+  "$HOST" "cat /tmp/remote_dev_probe.txt"
+
+# Уборка
+sshpass -p "$PASSWORD" ssh -q -T -o PubkeyAuthentication=no \
+  "$HOST" "rm -f /tmp/remote_dev_probe.txt"
+```
+
+Если запись+чтение вернули тот же текст — доступ подтверждён.
+
+## Проверка трёх уровней (когда ping ненадёжен)
+
+1. **SSH** — `whoami` возвращает `debian` → учётные данные работают (главный критерий).
+2. **Файловая система** — запись/чтение `/tmp/...` возвращает записанное → сессия рабочая.
+3. **Периферия** — `gpioinfo` выводит линии (если `libgpiod` доступен) → GPIO готов.
+
+## Копирование файлов и ключи
+
+```bash
+# scp (тот же -o набор и -q)
+sshpass -p "$PASSWORD" scp -q -o PubkeyAuthentication=no \
+  script.sh debian@beaglebone.local:~/bin/
+
+# SSH-ключ (после этого пароль не нужен)
+ssh-copy-id -i ~/.ssh/id_ed25519.pub debian@beaglebone.local
 ssh debian@beaglebone.local
 ```
 
 ## Настройка для других платформ
 
-### Raspberry Pi
-
 ```json
-{
-  "host": "raspberrypi.local",
-  "user": "pi",
-  "port": 22,
-  "password": "raspberry"
-}
+{ "host": "raspberrypi.local", "user": "pi",     "port": 22, "password": "raspberry" }
 ```
-
-### Orange Pi
-
 ```json
-{
-  "host": "orangepi.local",
-  "user": "ubuntu",
-  "port": 22,
-  "password": "ubuntu"
-}
+{ "host": "orangepi.local",    "user": "ubuntu", "port": 22, "password": "ubuntu" }
 ```
 
 ## Отладка
 
-| Проблема | Решение |
-|----------|---------|
-| `Connection refused` | `sudo systemctl start ssh` на устройстве |
-| `Too many authentication failures` | Добавьте `-o PubkeyAuthentication=no` |
+| Симптом | Причина / решение |
+|---------|-------------------|
+| `Operation timed out` на `192.168.7.2` | USB IP не маршрутизируется с хоста → используй `beaglebone.local` |
+| `ping` молчит, но SSH работает | ICMP/mDNS фильтруются → не полагайся на ping |
+| `sshpass: command not found` | `brew install hudochenkov/sshpass/sshpass` (см. грабли tap) |
+| Вывод забит баннером Debian | добавь `-q -T` |
+| Зависание на host key | `-o StrictHostKeyChecking=accept-new` |
+| `Too many authentication failures` | `-o PubkeyAuthentication=no` |
 | `Host key verification failed` | `ssh-keygen -R beaglebone.local` |
-| `Permission denied (publickey,password)` | Проверьте пароль или SSH-ключ |
+| `Permission denied` | проверь `user`/`password` в `bbb-connection.json` |
 
 ## Безопасность
 
-- Никогда не коммитьте `*.local.json` файлы
-- Предпочтительно использование SSH-ключей вместо паролей
-- Для продакшена настройте `sudo` без пароля только для необходимых команд
+- Не коммить `*-connection.json` — только `*-connection.example.json`.
+- Предпочтительны SSH-ключи вместо паролей.
+- Не выводи пароль в переиспользуемых логах; в скриптах бери его из конфиг-файла.
