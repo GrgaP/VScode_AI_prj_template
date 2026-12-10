@@ -69,6 +69,22 @@ project/
 └── README.md
 ```
 
+## Синхронизация между хостами (rsync)
+
+Рабочую копию проекта (включая незакоммиченные файлы) можно синхронизировать с
+других хостов через `rsync`. Хост, где запущен скрипт, — источник; список целей
+задаётся в JSON.
+
+```bash
+cp .kilocode/skills/sync-projects/sync-hosts.example.json \
+   .kilocode/skills/sync-projects/sync-hosts.json   # отредактируй хосты
+
+bash scripts/sync-projects.sh --dry-run   # пробный прогон
+bash scripts/sync-projects.sh             # синхронизация на все хосты
+```
+
+Подробнее — скилл `.kilocode/skills/sync-projects/SKILL.md`.
+
 ## Поддерживаемые платформы
 
 - **Хост:** Linux / WSL2 / macOS

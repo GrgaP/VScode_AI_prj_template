@@ -1,0 +1,17 @@
+{
+  "source": ".",
+  "exclude": ["*.local.json", "*.log"],
+  "hosts": [
+    {
+      "name": "bbb",
+      "target": "debian@beaglebone.local",
+      "path": "/home/debian/projects/my-project",
+      "password": "temppwd"
+    },
+    {
+      "name": "server",
+      "target": "user@192.168.1.100",
+      "path": "/home/user/projects/my-project"
+    }
+  ]
+}

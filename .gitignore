@@ -86,6 +86,10 @@ credentials/
 !*-connection.example.json
 *-connection.local.json
 
+# Host sync configs / Конфиги синхронизации хостов (содержат адреса/пароли)
+sync-hosts.json
+!sync-hosts.example.json
+
 # Debugging / Отладка
 *.bak
 *.orig
