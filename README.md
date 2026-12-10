@@ -4,20 +4,41 @@
 
 ## Быстрый старт на новой машине
 
-### 1. Клонирование шаблона
+### Способ 1. Через GitHub CLI (рекомендуется)
 
 ```bash
-git clone <URL-шаблона> <имя-проекта>
-cd <имя-проекта>
+gh repo create my-new-project --template GrgaP/VScode_AI_prj_template --private --clone
+cd my-new-project
+code .
 ```
 
-### 2. Открытие в VS Code
+Замените `--private` на `--public`, если нужен открытый репозиторий.
+
+### Способ 2. Обычный git clone с отвязкой от шаблона (если без GitHub)
+
+Если нужно развернуть проект локально без создания нового репозитория на GitHub:
+
+```bash
+git clone --depth=1 https://github.com/GrgaP/VScode_AI_prj_template my-new-project
+cd my-new-project
+rm -rf .git
+git init -b main
+git add .
+git commit -m "chore: initialize project from template"
+code .
+```
+
+Флаг `--depth=1` скачает только актуальные файлы без лишней истории, а удаление `.git` и `git init` создаст чистый репозиторий с нуля.
+
+**Нужна ли помощь с настройкой SSH-ключей для GitHub на новой машине (Linux/WSL2/macOS), чтобы `git clone` и `git push` работали без ввода пароля и токенов?**
+
+### 1. Открытие в VS Code
 
 ```bash
 code .
 ```
 
-### 3. Запуск скилла `project-bootstrap` в режиме `Architect`
+### 2. Запуск скилла `project-bootstrap` в режиме `Architect`
 
 В VS Code с установленным расширением Kilo:
 1. Откройте панель Agent Manager.

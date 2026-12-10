@@ -93,11 +93,52 @@ description: Скилл первичного развёртывания ново
 - Заполнить разделы настройки окружения и зависимостей
 
 #### E. Git-репозиторий
-- Выполнить `git init` (если не инициализирован)
-- Добавить все файлы: `git add .`
-- Сделать первый коммит: `git commit -m "chore: template project skeleton"`
-- Перепривязать `origin`: `git remote set-url origin <URL>`
-- Запушить: `git push -u origin main`
+
+##### Способ 1. GitHub — создать новый репозиторий и запушить
+
+Если проект будет размещаться на GitHub:
+
+```bash
+git init -b main
+git add .
+git commit -m "chore: initialize project from template"
+git remote add origin https://github.com/<username>/<repo>.git
+git push -u origin main
+```
+
+##### Способ 2. GitHub — форк шаблона и отвязка
+
+Если шаблон размещён как GitHub template repository:
+
+1. Нажми "Use this template" на странице шаблона
+2. Введи имя нового репозитория
+3. Клонируй и отвяжи от шаблона:
+
+```bash
+git clone https://github.com/<username>/<repo>.git
+cd <repo>
+git remote remove origin
+git remote add origin https://github.com/<username>/<repo>.git
+git push -u origin main
+```
+
+##### Способ 3. Обычный git clone с отвязкой от шаблона (если без GitHub)
+
+Если нужно развернуть проект локально без создания нового репозитория на GitHub:
+
+```bash
+git clone --depth=1 <URL-шаблона> my-new-project
+cd my-new-project
+rm -rf .git
+git init -b main
+git add .
+git commit -m "chore: initialize project from template"
+code .
+```
+
+Флаг `--depth=1` скачает только актуальные файлы без лишней истории, а удаление `.git` и `git init` создаст чистый репозиторий с нуля.
+
+**Нужна ли помощь с настройкой SSH-ключей для GitHub на новой машине (Linux/WSL2/macOS), чтобы `git clone` и `git push` работали без ввода пароля и токенов?**
 
 ### Финальный отчёт
 
