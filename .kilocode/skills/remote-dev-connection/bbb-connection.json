@@ -1,0 +1,6 @@
+{
+  "host": "beaglebone.local",
+  "user": "debian",
+  "port": 22,
+  "password": 1
+}
