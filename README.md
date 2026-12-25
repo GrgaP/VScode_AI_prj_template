@@ -90,6 +90,23 @@ bash scripts/sync-projects.sh             # синхронизация на вс
 
 Подробнее — скилл `.kilocode/skills/sync-projects/SKILL.md`.
 
+## Синхронизация истории чатов Kilo Code
+
+Историю чатов Kilo Code можно переносить между машинами по SSH с **объединением**
+(union-merge, без потери данных). Чаты хранятся в `~/.local/share/kilo`
+(SQLite-база `kilo.db` + боковые `storage/session_*`); секреты (`auth.json`,
+keyring, таблицы `credential`/`account`) не передаются.
+
+```bash
+bash scripts/sync-kilo-chats.sh pull --dry-run   # пробный прогон
+bash scripts/sync-kilo-chats.sh pull             # удалённые чаты -> локальная база
+bash scripts/sync-kilo-chats.sh push             # локальные чаты -> удалённая база
+```
+
+Хосты берутся из `sync-hosts.json` (тот же файл, что у `sync-projects`).
+Слияние идемпотентно и аддитивно; запускать при **закрытом Kilo**. Подробнее —
+скилл `.kilocode/skills/sync-kilo-chats/SKILL.md`.
+
 ## Поддерживаемые платформы
 
 - **Хост:** Linux / WSL2 / macOS
