@@ -1,3 +1,15 @@
 {
-  "$schema": "https://app.kilo.ai/config.json"
+  "$schema": "https://app.kilo.ai/config.json",
+  "permission": {
+    "bash": {
+      "ssh *": "allow",
+      "sshpass *": "allow",
+      "scp *": "allow",
+      "rsync *": "allow"
+    },
+    "edit": {
+      "*.md": "allow",
+      "**/*.md": "allow"
+    }
+  }
 }

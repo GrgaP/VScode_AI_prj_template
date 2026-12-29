@@ -80,8 +80,16 @@ cp .kilocode/skills/sync-projects/sync-hosts.example.json \
    .kilocode/skills/sync-projects/sync-hosts.json   # отредактируй хосты
 
 bash scripts/sync-projects.sh --dry-run   # пробный прогон
-bash scripts/sync-projects.sh             # синхронизация на все хосты
+bash scripts/sync-projects.sh             # синхронизация на все хосты (push)
+bash scripts/sync-projects.sh --pull      # обратное направление: стянуть с цели
 ```
+
+Источник привязан к расположению скрипта (корню проекта), поэтому скрипт из
+worktree синхронизирует это worktree, а из основного checkout — `main`, из какого
+бы каталога их ни запускали. Для работы ветки в одноимённом worktree на двух
+машинах укажи в `hosts[].path` путь до такого же worktree на цели; вложенные
+`.kilo/worktrees/` и указатель `.git` скрипт исключает сам. `--pull` работает с
+`--update` и не перезаписывает более новые локальные правки.
 
 Если цель недоступна напрямую (`No route to host`), укажи `proxy_jump` (SSH
 `ProxyJump`) в записи хоста — синхронизация пойдёт через промежуточный

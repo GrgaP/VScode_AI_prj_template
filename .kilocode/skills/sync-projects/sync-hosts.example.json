@@ -14,6 +14,11 @@
       "name": "server",
       "target": "user@192.168.1.100",
       "path": "/home/user/projects/my-project"
+    },
+    {
+      "name": "mbp-worktree",
+      "target": "user@192.168.1.50",
+      "path": "/Users/user/projects/my-project/.kilo/worktrees/my-branch"
     }
   ]
 }

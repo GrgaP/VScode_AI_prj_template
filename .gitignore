@@ -28,7 +28,6 @@ cmake-build-*/
 *.cmake
 CMakeCache.txt
 CMakeFiles/
-Makefile
 cmake_install.cmake
 install_manifest.txt
 compile_commands.json
@@ -47,6 +46,8 @@ pip-wheel-metadata/
 .pytest_cache/
 .coverage
 htmlcov/
+.ruff_cache/
+.mypy_cache/
 
 # C/C++ / CMake / Make / PlatformIO / ESP-IDF
 *.o
