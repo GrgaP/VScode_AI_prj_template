@@ -57,6 +57,7 @@ code .
 project/
 ├── .kilocode/          # Конфигурация проекта (правила, скиллы)
 ├── scripts/            # Скрипты сборки, развёртывания, тестирования
+├── docs/status/        # Журналы сессий, отчёты и сводный статус проекта
 ├── src/                # Исходный код
 │   ├── host/           # Хостовые приложения
 │   ├── target/         # Код для целевых платформ (SoM/MCU)
@@ -114,6 +115,39 @@ bash scripts/sync-kilo-chats.sh push             # локальные чаты -
 Хосты берутся из `sync-hosts.json` (тот же файл, что у `sync-projects`).
 Слияние идемпотентно и аддитивно; запускать при **закрытом Kilo**. Подробнее —
 скилл `.kilocode/skills/sync-kilo-chats/SKILL.md`.
+
+## Роли моделей и агенты
+
+Рекомендации по моделям и их назначение — `.kilocode/rules/models.md`. Кратко:
+
+| Задача / режим | Модель |
+| --- | --- |
+| Code / Plan / Debug | DeepSeek V4.1 Flash (`routerai/deepseek/deepseek-v4.1-flash`) |
+| CR + теоретические рассуждения | DeepSeek V4 Pro (`routerai/deepseek/deepseek-v4-pro`) |
+| Графические/визуальные данные | DeepSeek V4 Flash Vision Exp (`routerai/deepseek/deepseek-v4-flash-vision-exp`) |
+
+Базовые режимы (Code/Plan/Debug) закреплены картой `agent` в `.kilo/kilo.jsonc`
+(`agent.<name>.model` / `variant`); специальные роли — агентами
+`.kilo/agent/cr.md` и `.kilo/agent/vision.md` с полем `model:`. Top-level
+`model`/`small_model` проект не переопределяет, чтобы не конфликтовать с
+глобальным конфигом. Режим-оркестратор не использовать (deprecated); для
+параллельной работы — Agent Manager.
+
+## Журнал и отчёты сессий
+
+Скилл `.kilocode/skills/session-report/SKILL.md` ведёт журнал прогресса сессии,
+готовит финальный отчёт и поддерживает сводный отчёт проекта.
+
+```bash
+bash scripts/session-report.sh new <slug>     # создать сессию и journal.md
+bash scripts/session-report.sh files [base]   # добавить/изменённые/удалённые файлы
+bash scripts/session-report.sh close <slug>   # собрать report.md со списками файлов
+bash scripts/session-report.sh status         # список сессий и наличие отчёта
+```
+
+Артефакты — в `docs/status/`: `sessions/<YYYY-MM-DD>-<slug>/journal.md` (этапы),
+`report.md` (итог + списки файлов) и `PROJECT_STATUS.md` (сводка + таблица
+истории со ссылками на отчёты сессий).
 
 ## Поддерживаемые платформы
 

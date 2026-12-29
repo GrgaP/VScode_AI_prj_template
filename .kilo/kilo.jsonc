@@ -1,5 +1,11 @@
 {
   "$schema": "https://app.kilo.ai/config.json",
+  "agent": {
+    "code": { "model": "routerai/deepseek/deepseek-v4.1-flash", "variant": "high" },
+    "plan": { "model": "routerai/deepseek/deepseek-v4.1-flash", "variant": "high" },
+    "architect": { "model": "routerai/deepseek/deepseek-v4.1-flash", "variant": "high" },
+    "debug": { "model": "routerai/deepseek/deepseek-v4.1-flash", "variant": "high" }
+  },
   "permission": {
     "bash": {
       "ssh *": "allow",
